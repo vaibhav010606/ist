@@ -1,0 +1,18 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Generated output graphs (optional — remove these lines if you want graphs in repo)
+# graph_*.png
+
+# uv
+.python-version
+
+# OS
+.DS_Store
