@@ -91,26 +91,7 @@ def systematic_sampling(df_in, num_samples):
 
 systematic_sample = systematic_sampling(train_data, sample_size)
 
-# Method D: Cluster Sampling
-# We divide the training data into clusters and select some clusters.
-c_size = 100
-train_data_cluster = train_data.copy()
-train_data_cluster['Cluster_ID'] = (np.arange(len(train_data)) // c_size)
 
-# Randomly select enough clusters to reach sample_size
-num_clusters_to_select = max(1, sample_size // c_size)
-selected_clusters = np.random.choice(train_data_cluster['Cluster_ID'].unique(), size=num_clusters_to_select, replace=False)
-cluster_sample = train_data_cluster[train_data_cluster['Cluster_ID'].isin(selected_clusters)].copy()
-
-# Adjust exact size
-if len(cluster_sample) < sample_size:
-    diff = sample_size - len(cluster_sample)
-    extra_clusters = train_data_cluster[~train_data_cluster['Cluster_ID'].isin(selected_clusters)]
-    extra = extra_clusters.sample(n=diff, random_state=42)
-    cluster_sample = pd.concat([cluster_sample, extra])
-elif len(cluster_sample) > sample_size:
-    cluster_sample = cluster_sample.sample(n=sample_size, random_state=42)
-cluster_sample = cluster_sample.drop(columns=['Cluster_ID'])
 
 # ==========================================
 # 3. TRAIN AND EVALUATE LOGISTIC REGRESSION
@@ -118,8 +99,7 @@ cluster_sample = cluster_sample.drop(columns=['Cluster_ID'])
 samples_dict = {
     'Simple Random': random_sample,
     'Stratified': stratified_sample,
-    'Systematic': systematic_sample,
-    'Cluster': cluster_sample
+    'Systematic': systematic_sample
 }
 
 results = []
