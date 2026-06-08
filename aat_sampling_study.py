@@ -66,8 +66,8 @@ sample_size = 200
 
 # Apply Techniques
 random_sample = train_data.sample(n=sample_size, random_state=42)
-stratified_sample = train_data.groupby(target_col, group_keys=False).apply(
-    lambda x: x.sample(int(sample_size * len(x) / len(train_data)), random_state=42)
+stratified_sample = train_data.groupby(target_col, group_keys=False).sample(
+    frac=sample_size / len(train_data), random_state=42
 )
 if len(stratified_sample) < sample_size:
     stratified_sample = pd.concat([stratified_sample, train_data[~train_data.index.isin(stratified_sample.index)].sample(n=sample_size - len(stratified_sample), random_state=42)])
@@ -124,6 +124,50 @@ for name, sample in samples_dict.items():
 results_df = pd.DataFrame(results)
 print("\n[PERFORMANCE METRICS MATRIX]")
 print(results_df.round(4).to_string(index=False))
+
+# ==========================================
+# EXPORT RESULTS TO JSON (for dashboard)
+# ==========================================
+import json, os
+
+f_stat, p_value_pre = stats.f_oneway(cv_scores_dict['Simple Random'],
+                                     cv_scores_dict['Stratified'],
+                                     cv_scores_dict['Systematic'])
+
+export_data = {
+    "methods": [],
+    "anova": {"f_stat": round(float(f_stat), 4), "p_value": round(float(p_value_pre), 4)},
+    "meta": {"sample_size": sample_size, "population_size": len(clean_df), "true_failure_rate": float(clean_df[target_col].mean())}
+}
+
+method_key_map = {
+    'Simple Random': 'SIMPLE_RANDOM',
+    'Stratified':    'STRATIFIED_OPT',
+    'Systematic':    'SYSTEMATIC'
+}
+
+for name, sample in samples_dict.items():
+    row = results_df[results_df['Sampling Method'] == name].iloc[0]
+    cv_scores = cv_scores_dict[name]
+    export_data["methods"].append({
+        "key":          method_key_map[name],
+        "label":        name,
+        "accuracy":     round(float(row['Accuracy']), 4),
+        "precision":    round(float(row['Precision']), 4),
+        "recall":       round(float(row['Recall']), 4),
+        "f1_test":      round(float(row['F1-score (Test)']), 4),
+        "cv_f1_mean":   round(float(row['CV F1 Mean']), 4),
+        "cv_f1_std":    round(float(row['CV F1 StdDev']), 4),
+        "cv_scores":    [round(float(s), 4) for s in cv_scores],
+        "bias":         round(float(sample[target_col].mean()) - float(clean_df[target_col].mean()), 6),
+        "sample_fail_rate": round(float(sample[target_col].mean()), 6)
+    })
+
+json_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dashboard', 'public', 'results.json')
+os.makedirs(os.path.dirname(json_path), exist_ok=True)
+with open(json_path, 'w') as f:
+    json.dump(export_data, f, indent=2)
+print(f"\n[JSON] Real results exported to: {json_path}")
 
 # ==========================================
 # 4. HYPOTHESIS TESTING / MODEL VALIDATION (CO3, PO3)

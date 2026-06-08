@@ -16,3 +16,7 @@ __pycache__/
 
 # OS
 .DS_Store
+
+# Temporary test scripts
+test_nan.py
+test_nan2.py

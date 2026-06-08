@@ -1,0 +1,70 @@
+{
+  "methods": [
+    {
+      "key": "SIMPLE_RANDOM",
+      "label": "Simple Random",
+      "accuracy": 0.9917,
+      "precision": 0.9957,
+      "recall": 0.8775,
+      "f1_test": 0.928,
+      "cv_f1_mean": 1.0,
+      "cv_f1_std": 0.0,
+      "cv_scores": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bias": 0.0111,
+      "sample_fail_rate": 0.045
+    },
+    {
+      "key": "STRATIFIED_OPT",
+      "label": "Stratified",
+      "accuracy": 0.9917,
+      "precision": 0.9957,
+      "recall": 0.8775,
+      "f1_test": 0.928,
+      "cv_f1_mean": 0.9654,
+      "cv_f1_std": 0.0693,
+      "cv_scores": [
+        1.0,
+        1.0,
+        1.0,
+        0.8268,
+        1.0
+      ],
+      "bias": 0.0011,
+      "sample_fail_rate": 0.035
+    },
+    {
+      "key": "SYSTEMATIC",
+      "label": "Systematic",
+      "accuracy": 0.9843,
+      "precision": 0.992,
+      "recall": 0.7696,
+      "f1_test": 0.8463,
+      "cv_f1_mean": 0.6962,
+      "cv_f1_std": 0.248,
+      "cv_scores": [
+        0.4937,
+        1.0,
+        1.0,
+        0.4937,
+        0.4937
+      ],
+      "bias": -0.0089,
+      "sample_fail_rate": 0.025
+    }
+  ],
+  "anova": {
+    "f_stat": 5.0038,
+    "p_value": 0.0263
+  },
+  "meta": {
+    "sample_size": 200,
+    "population_size": 10000,
+    "true_failure_rate": 0.0339
+  }
+}
