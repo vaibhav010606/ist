@@ -7,6 +7,7 @@ env/
 __pycache__/
 *.py[cod]
 *.pyo
+.pytest_cache/
 
 # Generated output graphs (optional — remove these lines if you want graphs in repo)
 # graph_*.png
@@ -20,3 +21,6 @@ __pycache__/
 # Temporary test scripts
 test_nan.py
 test_nan2.py
+
+# Env files
+.env
